@@ -49,14 +49,7 @@ bool IMU_INIT(void)
     int16_t gx_raw;
     int16_t gy_raw;
     int16_t gz_raw;
-    // turns on the IMU
-    uint8_t write_buf[2] = {PWR_MGMT0, 0x01};
-    esp_ret = i2c_master_transmit(imu_dev, write_buf, sizeof(write_buf), -1);
-    if (esp_ret != ESP_OK) {
-        printf("Error: Failed to write PWR_MGMT0\r\n");
-        return false;
-    }
-    vTaskDelay(pdMS_TO_TICKS(50)); // gives time for the IMU to turn on and stabilize
+
     //set I2C bus config
     i2c_master_bus_config_t bus_config = {
         .i2c_port = i2c_port,
@@ -66,12 +59,14 @@ bool IMU_INIT(void)
         .glitch_ignore_cnt = glitch_ignore,
         .flags.enable_internal_pullup = false
     };
+
     // Initialize I2C bus
     esp_ret = i2c_new_master_bus(&bus_config, &i2c_bus);
     if (esp_ret != ESP_OK){
         printf("Error: Failed to iniliaze I2C bus\r\n");
         return false;
     }
+
     // Set I2C device config
     i2c_device_config_t dev_config = {
         .dev_addr_length = I2C_ADDR_BIT_7,
@@ -84,6 +79,7 @@ bool IMU_INIT(void)
         printf("Error: Failed to initliazed I2c Device\r\n);");
         return false;
     };
+
     reg = ACCEL_CONFIG0;
     uint8_t val = 0;
 
@@ -125,6 +121,15 @@ bool IMU_INIT(void)
     printf("Error: Failed to write GYRO_CONFIG0\r\n");
     return false;
     }
+    // turns on the IMU
+    write_buf[0] = PWR_MGMT0;
+    write_buf[1] = 0x0F;
+    esp_ret = i2c_master_transmit(imu_dev, write_buf, sizeof(write_buf), -1);
+    if (esp_ret != ESP_OK) {
+        printf("Error: Failed to write PWR_MGMT0\r\n");
+        return false;
+    }
+    vTaskDelay(pdMS_TO_TICKS(50)); // gives time for the IMU to turn on and stabilize
     return true;
 }
 static float gx_bias, gy_bias, gz_bias;
