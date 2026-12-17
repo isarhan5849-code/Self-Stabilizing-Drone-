@@ -14,18 +14,18 @@ static const uint8_t glitch_ignore = 7;
 
 // constants 
 static const uint8_t WHO_AM_I_REG = 0x75;
-static const uint8_t ACCEL_DATA_XLOW = 0x0B;
-static const uint8_t ACCEL_DATA_XHIGH = 0x0C;
-static const uint8_t ACCEL_DATA_YLOW= 0x0D;
-static const uint8_t ACCEL_DATA_YHIGH = 0x0E;
-static const uint8_t ACCEL_DATA_ZLOW = 0x0F;
-static const uint8_t ACCEL_DATA_ZHIGH = 0x10;
-static const uint8_t GYRO_DATA_XLOW = 0x11;
-static const uint8_t GYRO_DATA_XHIGH = 0x12;
-static const uint8_t GYRO_DATA_YLOW = 0x13;
-static const uint8_t GYRO_DATA_YHIGH = 0x14;
-static const uint8_t GYRO_DATA_ZLOW = 0x15;
-static const uint8_t GYRO_DATA_ZHIGH = 0x16;
+static const uint8_t ACCEL_DATA_XHIGH = 0x0B;
+static const uint8_t ACCEL_DATA_XLOW = 0x0C;
+static const uint8_t ACCEL_DATA_YHIGH= 0x0D;
+static const uint8_t ACCEL_DATA_YLOW = 0x0E;
+static const uint8_t ACCEL_DATA_ZHIGH = 0x0F;
+static const uint8_t ACCEL_DATA_ZLOW = 0x10;
+static const uint8_t GYRO_DATA_XHIGH = 0x11;
+static const uint8_t GYRO_DATA_XLOW = 0x12;
+static const uint8_t GYRO_DATA_YHIGH = 0x13;
+static const uint8_t GYRO_DATA_YLOW = 0x14;
+static const uint8_t GYRO_DATA_ZHIGH = 0x15;
+static const uint8_t GYRO_DATA_ZLOW = 0x16;
 // int16_t ax_raw = (int16_t)(ACCEL_DATA_XLOW (its output) << 8 | ACEEL_DATA_XHIGH (its output)) 
 // If I forget to move this, while writing this I got distracted on why it comes across as two sets of 8 bits and how to combine those and wrote this like a dumbass and im keeping it here for when I need it
 //instead of looking through search histories. 
@@ -73,9 +73,18 @@ void IMU_main(void)
     };
     //superloop
     while(1){
-
-        //delay
+        reg = ACCEL_DATA_XHIGH;
+        esp_ret = i2c_master_transmit_receive(imu_dev, &reg, 1, data, 12, -1 );
+        if (esp_ret != ESP_OK) {
+            printf("Error: Failed to read IMU Data \r\n");
+            continue;
+        }
     }
-}
+//ax_raw = (int16_t)((data[0] << 8) | data[1]);
+//ay_raw = (int16_t)((data[2] << 8) | data[3]);
+//az_raw = (int16_t)((data[4] << 8) | data[5]);
+//gx_raw = (int16_t)((data[6] << 8) | data[7]);
+//gy_raw = (int16_t)((data[8] << 8) | data[9]);
+//gz_raw = (int16_t)((data[10] << 8) | data[11]);
 
 
