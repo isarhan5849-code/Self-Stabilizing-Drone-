@@ -5,6 +5,7 @@
 #include "driver/i2c_master.h"
 #include "freertos/FreeRTOS.h"
 #include <math.h>
+#include "IMU.h"
 // Settings
 static const i2c_port_num_t i2c_port = -1; // idk its just choosing 
 static const gpio_num_t sda = 17; // hey I know what im writing
@@ -29,8 +30,11 @@ static const uint8_t GYRO_DATA_ZHIGH = 0x15;
 static const uint8_t GYRO_DATA_ZLOW = 0x16;
 static const uint8_t GYRO_CONFIG0 = 0x20;
 static const uint8_t ACCEL_CONFIG0 = 0x21;
-static const float GYRO_LSB = 16.4;
+static const float GYRO_LSB = 16.4;\
+static const float ACCEL_LSB = 2048.0;
 static const uint8_t CAL_SAMPLES = 300;
+static float gx_bias, gy_bias, gz_bias;
+static const uint8_t PWR_MGMT0 = 0x1F;
 
 bool IMU_INIT(void)
 {
@@ -45,7 +49,14 @@ bool IMU_INIT(void)
     int16_t gx_raw;
     int16_t gy_raw;
     int16_t gz_raw;
-
+    // turns on the IMU
+    uint8_t write_buf[2] = {PWR_MGMT0, 0x01};
+    esp_ret = i2c_master_transmit(imu_dev, write_buf, sizeof(write_buf), -1);
+    if (esp_ret != ESP_OK) {
+        printf("Error: Failed to write PWR_MGMT0\r\n");
+        return false;
+    }
+    vTaskDelay(pdMS_TO_TICKS(50)); // gives time for the IMU to turn on and stabilize
     //set I2C bus config
     i2c_master_bus_config_t bus_config = {
         .i2c_port = i2c_port,
@@ -147,7 +158,7 @@ gz_bias = sz / CAL_SAMPLES;
 return true;
 }
 
-bool IMU_man(){
+bool IMU_main(imu_data_t *out){
     // settings / constants / variables 
     esp_err_t esp_ret;
     i2c_master_bus_handle_t i2c_bus;
@@ -166,16 +177,24 @@ bool IMU_man(){
     esp_ret = i2c_master_transmit_receive(imu_dev, &reg, 1, data, 12, -1 );
     if (esp_ret != ESP_OK) {
         printf("Error: Failed to read IMU Data \r\n");
-        continue;
+        return false;
     }
     ax_raw = (int16_t)((data[0] << 8) | data[1]);
     ay_raw = (int16_t)((data[2] << 8) | data[3]);
     az_raw = (int16_t)((data[4] << 8) | data[5]);
     gx_raw = (int16_t)((data[6] << 8) | data[7]);
     gy_raw = (int16_t)((data[8] << 8) | data[9]);
-    gz_raw = (int16_t)((data[10] << 8) | data[11])
-}
+    gz_raw = (int16_t)((data[10] << 8) | data[11]);
 
+    out->ax = (ax_raw / ACCEL_LSB);
+    out->ay = (ay_raw / ACCEL_LSB);
+    out->az = (az_raw / ACCEL_LSB);
+    out->gx = (gx_raw / GYRO_LSB) - gx_bias;
+    out->gy = (gy_raw / GYRO_LSB) - gy_bias;
+    out->gz = (gz_raw / GYRO_LSB) - gz_bias;
+
+}
+}
 
 
   
