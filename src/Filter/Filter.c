@@ -5,6 +5,7 @@
 
 #include "Filter.h"
 #include <math.h>
+#include "config.h"
 
 // ---------- constants ----------
 #define DEG2RAD     0.01745329251994329576923690768489f
@@ -89,22 +90,40 @@ void Filter_Update(imu_data_t *imu_data, attitude_t *out, float dt) {
     out->q1 /= n;
     out->q2 /= n;
     out->q3 /= n;
-    // TODO stage 5: rotate the quaternion
-    // TODO stage 6: normalize the quaternion
-    // TODO: call Smoothed_Rotation_Rates, and roll/pitch from the quaternion for logging
+
+    out->roll = atan2f(2.0f * (out->q0 * out->q1 + out->q2 * out->q3), 1.0f - 2.0f * (out->q1 * out->q1 + out->q2 * out->q2))*RAD2DEG;
+    out->pitch = asinf(2.0f * (out->q0 * out->q2 - out->q3 * out->q1))*RAD2DEG;
+    out->yaw = atan2f(2.0f * (out->q0 * out->q3 + out->q1 * out->q2), 1.0f - 2.0f * (out->q2 * out->q2 + out->q3 * out->q3))*RAD2DEG;
+
+    Smoothed_Rotation_Rates(imu_data, out);
 }
 
 // ---------- displacement (needs rewrite later) ----------
-void calculate_displacement(attitude_t *out, float dt, float *displacement) {
-    // Assuming out->total_g_force is in g's, convert to m/s^2
-    float total_acceleration = out->total_g_force * 9.81f;
+void calculate_displacement( imu_data_t *imu_data, attitude_t *out, float dt, float *displacement) {
+    
+    float vx, vy, vz;
+    float delta_x, delta_y, delta_z;
+    float ax = imu_data->ax;
+    float ay = imu_data->ay;
+    float az = imu_data->az;
+    float world_x = (1-2(out->q2*out->q2 + out->q3*out->q3)) * ax + 2(out->q1*out->q2 - out->q0*out->q3) * ay + 2(out->q1*out->q3 + out->q0*out->q2) * az;
+    float world_y = 2*(out->q1*out->q2 + out->q0*out->q3) * ax + (1-2(out->q1*out->q1 + out->q3*out->q3)) * ay + 2(out->q2*out->q3 - out->q0*out->q1) * az;
+    float world_z = 2*(out->q1*out->q3 - out->q0*out->q2) * ax + 2(out->q2*out->q3 + out->q0*out->q1) * ay + (1-2(out->q1*out->q1 + out->q2*out->q2)) * az;
 
-    // Integrate acceleration to get velocity
-    static float velocity = 0.0f;
-    velocity += total_acceleration * dt;
+    // Convert to m/s^2
+    world_x *= 9.81f;
+    world_y *= 9.81f;
+    world_z *= 9.81f; - 9.81f;
 
-    // Integrate velocity to get displacement
-    displacement[0] += velocity * dt; // x-axis displacement
-    displacement[1] += velocity * dt; // y-axis displacement
-    displacement[2] += velocity * dt; // z-axis displacement
+    vx *= ax*dt;
+    vy *= ay*dt;
+    vz *= az*dt;
+    // convert to displacment in meters 
+    delta_x = vx*dt;
+    delta_y = vy*dt;
+    delta_z = vz*dt;
+
+
+
+
 }

@@ -6,7 +6,7 @@
 #include <math.h>
 #include "IMU.h"
 #include "stdio.h"
-include "freertos/task.h"
+#include "freertos/task.h"
 
 // Settings
 static const i2c_port_num_t i2c_port = -1; // idk its just choosing 
@@ -176,8 +176,7 @@ bool IMU_main(imu_data_t *out){
     int16_t gx_raw;
     int16_t gy_raw;
     int16_t gz_raw;
-    // super loop
-    while(1){
+
     reg = ACCEL_DATA_XHIGH;
     esp_ret = i2c_master_transmit_receive(imu_dev, &reg, 1, data, 12, -1 );
     if (esp_ret != ESP_OK) {
@@ -197,8 +196,7 @@ bool IMU_main(imu_data_t *out){
     out->gx = (gx_raw / GYRO_LSB) - gx_bias;
     out->gy = (gy_raw / GYRO_LSB) - gy_bias;
     out->gz = (gz_raw / GYRO_LSB) - gz_bias;
-
-}
+return true;
 }
 
 
