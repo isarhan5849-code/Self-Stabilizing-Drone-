@@ -1,11 +1,13 @@
 // IMU Header File main code
 // I don't know what I am doing, if someone in the future is reading this, I am so sorry
-#pragma once
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "freertos/FreeRTOS.h"
 #include <math.h>
 #include "IMU.h"
+#include "stdio.h"
+include "freertos/task.h"
+
 // Settings
 static const i2c_port_num_t i2c_port = -1; // idk its just choosing 
 static const gpio_num_t sda = 17; // hey I know what im writing
@@ -30,9 +32,9 @@ static const uint8_t GYRO_DATA_ZHIGH = 0x15;
 static const uint8_t GYRO_DATA_ZLOW = 0x16;
 static const uint8_t GYRO_CONFIG0 = 0x20;
 static const uint8_t ACCEL_CONFIG0 = 0x21;
-static const float GYRO_LSB = 16.4;\
+static const float GYRO_LSB = 16.4;
 static const float ACCEL_LSB = 2048.0;
-static const uint8_t CAL_SAMPLES = 300;
+static const int CAL_SAMPLES = 300;
 static float gx_bias, gy_bias, gz_bias;
 static const uint8_t PWR_MGMT0 = 0x1F;
 
@@ -76,7 +78,7 @@ bool IMU_INIT(void)
     // Initalize I2C device on bus
     esp_ret = i2c_master_bus_add_device(i2c_bus, &dev_config, &imu_dev);
     if (esp_ret != ESP_OK){
-        printf("Error: Failed to initliazed I2c Device\r\n);");
+        printf("Error: Failed to initliazed I2c Device\r\n");
         return false;
     };
 
@@ -112,7 +114,6 @@ bool IMU_INIT(void)
 
     // 2. Clear bits 6:5 (0b01100000), then set GYRO_UI_FS_SEL = 1 (+-2000 deg/s)
     val &= ~(0x03 << 5);
-    val |=  (0x01 << 5);
 
     // 3. Write {register address, updated byte} back to the IMU
     uint8_t gyro_write_buf[2] = {GYRO_CONFIG0, val};
@@ -132,7 +133,6 @@ bool IMU_INIT(void)
     vTaskDelay(pdMS_TO_TICKS(50)); // gives time for the IMU to turn on and stabilize
     return true;
 }
-static float gx_bias, gy_bias, gz_bias;
 
 bool IMU_Calibrate(void)
 {
@@ -154,7 +154,7 @@ vTaskDelay(pdMS_TO_TICKS(100));
     if (fabsf(x) >10 || fabsf(y)>10 || fabsf (z)>10){
         return false;
         }
-    sx =+ x; sy =+ y; sz =+ z;
+    sx += x; sy += y; sz += z;
     vTaskDelay(pdMS_TO_TICKS(10));
 }
 gx_bias = sx / CAL_SAMPLES;
