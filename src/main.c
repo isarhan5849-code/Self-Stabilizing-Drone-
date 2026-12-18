@@ -1,4 +1,5 @@
-#include <Arduino.h>
+#pragma once
+#include "IMU/IMU.h"
 
 // put function declarations here:
 int myFunction(int, int);
