@@ -106,9 +106,9 @@ void calculate_displacement( imu_data_t *imu_data, attitude_t *out, float dt, fl
     float ax = imu_data->ax;
     float ay = imu_data->ay;
     float az = imu_data->az;
-    float world_x = (1-2(out->q2*out->q2 + out->q3*out->q3)) * ax + 2(out->q1*out->q2 - out->q0*out->q3) * ay + 2(out->q1*out->q3 + out->q0*out->q2) * az;
-    float world_y = 2*(out->q1*out->q2 + out->q0*out->q3) * ax + (1-2(out->q1*out->q1 + out->q3*out->q3)) * ay + 2(out->q2*out->q3 - out->q0*out->q1) * az;
-    float world_z = 2*(out->q1*out->q3 - out->q0*out->q2) * ax + 2(out->q2*out->q3 + out->q0*out->q1) * ay + (1-2(out->q1*out->q1 + out->q2*out->q2)) * az;
+    float world_x = (1-2*(out->q2*out->q2 + out->q3*out->q3)) * ax + 2*(out->q1*out->q2 - out->q0*out->q3) * ay + 2*(out->q1*out->q3 + out->q0*out->q2) * az;
+    float world_y = 2*(out->q1*out->q2 + out->q0*out->q3) * ax + (1-2*(out->q1*out->q1 + out->q3*out->q3)) * ay + 2*(out->q2*out->q3 - out->q0*out->q1) * az;
+    float world_z = 2*(out->q1*out->q3 - out->q0*out->q2) * ax + 2*(out->q2*out->q3 + out->q0*out->q1) * ay + (1-2*(out->q1*out->q1 + out->q2*out->q2)) * az;
 
     // Convert to m/s^2
     world_x *= 9.81f;
